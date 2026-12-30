@@ -1,332 +1,513 @@
-<!DOCTYPE html>
+
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Challan Scanner</title>
+  <!-- Load Tailwind CSS and Inter Font -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #f5f6f8;
-      --card: #ffffff;
-      --text: #18181b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #18181b;
-      --primary-hover: #27272a;
-      --danger: #dc2626;
-      --success: #15803d;
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f5f6f8;
+      color: #18181b;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
-    .container { max-width: 760px; margin: 0 auto; }
-    header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 14px;
-    }
-    h1 { font-size: 1.2rem; margin: 0; letter-spacing: -0.02em; }
-    .icon-btn {
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem;
-    }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px; margin-bottom: 14px;
-    }
-    .hidden { display: none !important; }
-    label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-    input, select, textarea {
-      width: 100%; padding: 8px 10px; border: 1px solid var(--border);
-      border-radius: 8px; font-size: 0.92rem; background: #fff; color: var(--text);
-    }
-    input:focus, select:focus { outline: 2px solid #cbd5e1; border-color: #94a3b8; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-    @media (max-width: 560px) { .grid-3 { grid-template-columns: 1fr 1fr; } }
-    .btn {
-      background: var(--primary); color: #fff; border: none; padding: 10px 16px;
-      border-radius: 8px; font-weight: 600; font-size: 0.92rem; cursor: pointer; width: 100%;
-    }
-    .btn:hover { background: var(--primary-hover); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-outline {
-      background: #fff; color: var(--text); border: 1px solid var(--border);
-      padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
-    }
-    .btn-danger {
-      background: #fee2e2; color: var(--danger); border: none; padding: 6px 10px;
-      border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600;
-    }
-    .upload-box {
-      border: 2px dashed #cbd5e1; border-radius: 10px; padding: 20px;
-      text-align: center; background: #f8fafc;
-    }
-    .preview-img {
-      max-width: 100%; max-height: 280px; border-radius: 8px; margin-top: 10px;
-      border: 1px solid var(--border); object-fit: contain;
-    }
-    .item-row {
-      border: 1px solid var(--border); border-radius: 8px; padding: 10px;
-      margin-bottom: 8px; background: #f8fafc;
-    }
-    .item-row-top { display: flex; gap: 8px; margin-bottom: 8px; align-items: flex-end; }
-    .item-nums { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; }
-    .status {
-      font-size: 0.88rem; margin-top: 10px; padding: 9px 12px; border-radius: 8px;
-    }
-    .status.ok { background: #dcfce7; color: var(--success); }
-    .status.err { background: #fee2e2; color: var(--danger); }
-    .status.info { background: #e0f2fe; color: #0369a1; }
-    .row-actions { display: flex; gap: 10px; margin-top: 12px; }
   </style>
 </head>
-<body>
-<div class="container">
-  <header>
-    <h1>Challan Scanner</h1>
-    <button class="icon-btn" id="toggleSettingsBtn">Settings</button>
-  </header>
+<body class="min-h-screen p-3 sm:p-6">
+  <div class="max-w-3xl mx-auto space-y-4">
 
-  <!-- Settings Panel (saved in localStorage only) -->
-  <div class="card hidden" id="settingsCard">
-    <div style="margin-bottom:10px;">
-      <label>Gemini API Key (from Google AI Studio)</label>
-      <input type="password" id="apiKeyInput" placeholder="AIza..." />
-    </div>
-    <div style="margin-bottom:10px;">
-      <label>Google Apps Script Web App URL</label>
-      <input type="url" id="webhookUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
-    </div>
-    <div class="grid-2" style="margin-bottom:10px;">
+    <!-- Header -->
+    <header class="flex items-center justify-between">
       <div>
-        <label>Gemini Model</label>
-        <select id="modelInput">
-          <option value="gemini-helium">gemini-helium (Recommended - Best Accuracy)</option>
-          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fastest)</option>
-        </select>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">Challan Scanner</h1>
+        <p class="text-xs text-zinc-500 mt-0.5">Handwritten OCR, Translation & Google Sheets Sync</p>
       </div>
-      <div>
-        <label>Optional Secret / PIN</label>
-        <input type="password" id="secretInput" placeholder="Leave blank if none" />
-      </div>
-    </div>
-    <button class="btn" id="saveSettingsBtn">Save Settings Locally</button>
-  </div>
+      <button
+        type="button"
+        id="toggleSettingsBtn"
+        class="bg-white border border-zinc-200 hover:bg-zinc-50 text-zinc-900 text-sm font-medium px-4 py-2 rounded-xl shadow-sm transition cursor-pointer"
+      >
+        Settings
+      </button>
+    </header>
 
-  <!-- Upload / Capture -->
-  <div class="card">
-    <div class="upload-box">
-      <div style="font-size:0.9rem; color:var(--muted); margin-bottom:10px;">
-        Take a photo or upload a handwritten challan (Image) or Invoice (PDF)
+    <!-- Settings Card (saved locally in localStorage) -->
+    <section id="settingsCard" class="hidden bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-zinc-100 pb-2">
+        <h2 class="text-sm font-semibold text-zinc-900">Configuration</h2>
+        <span class="text-xs text-zinc-500">Stored locally in browser only</span>
       </div>
-      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-        <label class="btn-outline" style="margin:0; cursor:pointer;">
-          Camera
-          <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
+
+      <div>
+        <label for="apiKeyInput" class="block text-xs font-semibold text-zinc-600 mb-1">
+          Gemini API Key (from Google AI Studio)
         </label>
-        <label class="btn-outline" style="margin:0; cursor:pointer;">
-          Upload Image / PDF
-          <input type="file" id="fileInput" accept="image/*,application/pdf" class="hidden" />
+        <input
+          type="password"
+          id="apiKeyInput"
+          placeholder="AIza..."
+          autocomplete="off"
+          class="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-zinc-300 focus:border-zinc-400"
+        />
+      </div>
+
+      <div>
+        <label for="webhookUrlInput" class="block text-xs font-semibold text-zinc-600 mb-1">
+          Google Apps Script Web App URL
         </label>
+        <input
+          type="url"
+          id="webhookUrlInput"
+          placeholder="https://script.google.com/macros/s/.../exec"
+          class="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-zinc-300 focus:border-zinc-400"
+        />
       </div>
-      <div id="fileInfo" style="font-size:0.8rem; color:var(--muted); margin-top:8px;"></div>
-      <img id="previewImg" class="preview-img hidden" alt="Preview" />
-    </div>
 
-    <button class="btn" id="scanBtn" style="margin-top:12px;" disabled>Scan & Translate</button>
-    <div id="statusBox" class="status hidden"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="modelInput" class="block text-xs font-semibold text-zinc-600 mb-1">
+            Gemini Model
+          </label>
+          <select
+            id="modelInput"
+            class="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-zinc-300 focus:border-zinc-400"
+          >
+            <option value="gemini-helium">gemini-helium (Recommended - Best Accuracy)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fastest)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="secretInput" class="block text-xs font-semibold text-zinc-600 mb-1">
+            Optional Secret / PIN
+          </label>
+          <input
+            type="password"
+            id="secretInput"
+            placeholder="Leave blank if none"
+            autocomplete="off"
+            class="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-zinc-300 focus:border-zinc-400"
+          />
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="saveSettingsBtn"
+        class="w-full bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-semibold py-2.5 px-4 rounded-xl shadow-sm transition cursor-pointer"
+      >
+        Save Settings Locally
+      </button>
+    </section>
+
+    <!-- Upload / Capture Card -->
+    <section class="bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="border-2 border-dashed border-zinc-200 rounded-xl p-5 text-center bg-zinc-50/70">
+        <p class="text-sm text-zinc-600 mb-3">
+          Take a photo or upload a handwritten challan (Image) or Invoice (PDF)
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <label
+            for="cameraInput"
+            class="inline-flex items-center justify-center bg-white border border-zinc-200 hover:bg-zinc-100 text-zinc-800 text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm cursor-pointer transition"
+          >
+            Camera
+          </label>
+          <input type="file" id="cameraInput" accept="image/*" capture="environment" class="sr-only" />
+
+          <label
+            for="fileInput"
+            class="inline-flex items-center justify-center bg-white border border-zinc-200 hover:bg-zinc-100 text-zinc-800 text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm cursor-pointer transition"
+          >
+            Upload Image / PDF
+          </label>
+          <input type="file" id="fileInput" accept="image/*,application/pdf" class="sr-only" />
+
+          <button
+            type="button"
+            id="sampleBtn"
+            class="inline-flex items-center justify-center bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-sm font-semibold px-4 py-2.5 rounded-xl cursor-pointer transition"
+          >
+            Test with Sample Data
+          </button>
+        </div>
+
+        <div id="fileInfo" class="text-xs text-zinc-500 mt-3 empty:hidden"></div>
+        <img
+          id="previewImg"
+          alt="Selected challan preview"
+          class="hidden mx-auto mt-3 max-w-full max-h-72 rounded-xl border border-zinc-200 object-contain bg-white"
+        />
+      </div>
+
+      <button
+        type="button"
+        id="scanBtn"
+        disabled
+        class="w-full bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold py-2.5 px-4 rounded-xl shadow-sm transition cursor-pointer"
+      >
+        Scan &amp; Translate
+      </button>
+
+      <!-- Inline Status Box -->
+      <div id="statusBox" class="hidden text-sm px-3.5 py-2.5 rounded-xl font-medium" role="status"></div>
+    </section>
+
+    <!-- Extracted Review Form Card -->
+    <section id="reviewCard" class="hidden bg-white border border-zinc-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-zinc-100 pb-2">
+        <h2 class="text-sm font-semibold text-zinc-900">Review Extracted Data</h2>
+        <span class="text-xs text-zinc-500">Edit any field before posting</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label for="fDocType" class="block text-xs font-semibold text-zinc-600 mb-1">Doc Type</label>
+          <select
+            id="fDocType"
+            class="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-zinc-300"
+          >
+            <option value="Delivery Challan">Delivery Challan</option>
+            <option value="Tax Invoice">Tax Invoice</option>
+          </select>
+        </div>
+        <div>
+          <label for="fDate" class="block text-xs font-semibold text-zinc-600 mb-1">Date (YYYY-MM-DD)</label>
+          <input
+            type="text"
+            id="fDate"
+            placeholder="2026-12-30"
+            class="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-zinc-300"
+          />
+        </div>
+        <div>
+          <label for="fRefNo" class="block text-xs font-semibold text-zinc-600 mb-1">Ref / Challan No</label>
+          <input
+            type="text"
+            id="fRefNo"
+            class="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-zinc-300"
+          />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="fFrom" class="block text-xs font-semibold text-zinc-600 mb-1">From / Supplier</label>
+          <input
+            type="text"
+            id="fFrom"
+            class="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-zinc-300"
+          />
+        </div>
+        <div>
+          <label for="fParty" class="block text-xs font-semibold text-zinc-600 mb-1">To / Party</label>
+          <input
+            type="text"
+            id="fParty"
+            class="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-zinc-300"
+          />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="fVehicle" class="block text-xs font-semibold text-zinc-600 mb-1">Vehicle No</label>
+          <input
+            type="text"
+            id="fVehicle"
+            class="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-zinc-300"
+          />
+        </div>
+        <div>
+          <label for="fTotal" class="block text-xs font-semibold text-zinc-600 mb-1">Grand Total Amt (₹)</label>
+          <input
+            type="number"
+            step="any"
+            inputmode="decimal"
+            id="fTotal"
+            placeholder="0.00"
+            class="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-zinc-300"
+          />
+        </div>
+      </div>
+
+      <!-- Line Items -->
+      <div class="space-y-2.5 pt-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Line Items</span>
+          <button
+            type="button"
+            id="addItemBtn"
+            class="bg-white border border-zinc-200 hover:bg-zinc-50 text-zinc-800 text-xs font-semibold px-3 py-1.5 rounded-lg shadow-sm cursor-pointer transition"
+          >
+            + Add Item
+          </button>
+        </div>
+        <div id="itemsContainer" class="space-y-2.5"></div>
+      </div>
+
+      <div>
+        <label for="fNotes" class="block text-xs font-semibold text-zinc-600 mb-1">Notes</label>
+        <input
+          type="text"
+          id="fNotes"
+          placeholder="Destination, remarks, etc."
+          class="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-zinc-300"
+        />
+      </div>
+
+      <div class="flex gap-3 pt-2">
+        <button
+          type="button"
+          id="clearBtn"
+          class="flex-1 bg-white border border-zinc-200 hover:bg-zinc-50 text-zinc-800 text-sm font-semibold py-2.5 px-4 rounded-xl cursor-pointer transition"
+        >
+          Discard
+        </button>
+        <button
+          type="button"
+          id="postBtn"
+          class="flex-[2] bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold py-2.5 px-4 rounded-xl shadow-sm cursor-pointer transition"
+        >
+          Post to Google Sheet
+        </button>
+      </div>
+    </section>
+
   </div>
 
-  <!-- Extracted Review Form -->
-  <div class="card hidden" id="reviewCard">
-    <div class="grid-3" style="margin-bottom:10px;">
-      <div>
-        <label>Doc Type</label>
-        <select id="fDocType">
-          <option value="Delivery Challan">Delivery Challan</option>
-          <option value="Tax Invoice">Tax Invoice</option>
-        </select>
-      </div>
-      <div>
-        <label>Date (YYYY-MM-DD)</label>
-        <input type="text" id="fDate" placeholder="2026-12-30" />
-      </div>
-      <div>
-        <label>Ref / Challan No</label>
-        <input type="text" id="fRefNo" />
-      </div>
-    </div>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const LS = {
+        key: "cs_gemini_key",
+        url: "cs_webhook_url",
+        model: "cs_gemini_model",
+        secret: "cs_secret"
+      };
 
-    <div class="grid-2" style="margin-bottom:10px;">
-      <div>
-        <label>From / Supplier</label>
-        <input type="text" id="fFrom" />
-      </div>
-      <div>
-        <label>To / Party</label>
-        <input type="text" id="fParty" />
-      </div>
-    </div>
+      const DEFAULT_MODEL = "gemini-helium";
+      let currentFileBase64 = "";
+      let currentMimeType = "";
+      let itemRowSeq = 0;
 
-    <div class="grid-2" style="margin-bottom:12px;">
-      <div>
-        <label>Vehicle No</label>
-        <input type="text" id="fVehicle" />
-      </div>
-      <div>
-        <label>Grand Total Amt (₹)</label>
-        <input type="number" step="any" inputmode="decimal" id="fTotal" />
-      </div>
-    </div>
+      const $ = (id) => document.getElementById(id);
 
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <label style="margin:0; font-size:0.82rem; color:var(--text);">Line Items</label>
-      <button type="button" class="btn-outline" id="addItemBtn">+ Add Item</button>
-    </div>
-
-    <div id="itemsContainer"></div>
-
-    <div style="margin-top:10px;">
-      <label>Notes</label>
-      <input type="text" id="fNotes" placeholder="Destination, remarks, etc." />
-    </div>
-
-    <div class="row-actions">
-      <button class="btn-outline" id="clearBtn" style="flex:1;">Discard</button>
-      <button class="btn" id="postBtn" style="flex:2;">Post to Google Sheet</button>
-    </div>
-  </div>
-</div>
-
-<script>
-  const LS = {
-    key: "cs_gemini_key",
-    url: "cs_webhook_url",
-    model: "cs_gemini_model",
-    secret: "cs_secret"
-  };
-
-  const DEFAULT_MODEL = "gemini-helium";
-  let currentFileBase64 = "";
-  let currentMimeType = "";
-
-  const $ = (id) => document.getElementById(id);
-
-  // Load settings
-  function loadSettings() {
-    $("apiKeyInput").value = localStorage.getItem(LS.key) || "";
-    $("webhookUrlInput").value = localStorage.getItem(LS.url) || "";
-    const savedModel = localStorage.getItem(LS.model);
-    if (savedModel === "gemini-helium" || savedModel === "gemini-3.5-flash-lite") {
-      $("modelInput").value = savedModel;
-    } else {
-      $("modelInput").value = DEFAULT_MODEL;
-      localStorage.setItem(LS.model, DEFAULT_MODEL);
-    }
-    $("secretInput").value = localStorage.getItem(LS.secret) || "";
-    if (!localStorage.getItem(LS.key) || !localStorage.getItem(LS.url)) {
-      $("settingsCard").classList.remove("hidden");
-    }
-  }
-
-  $("toggleSettingsBtn").onclick = () => $("settingsCard").classList.toggle("hidden");
-
-  $("saveSettingsBtn").onclick = () => {
-    localStorage.setItem(LS.key, $("apiKeyInput").value.trim());
-    localStorage.setItem(LS.url, $("webhookUrlInput").value.trim());
-    localStorage.setItem(LS.model, $("modelInput").value);
-    localStorage.setItem(LS.secret, $("secretInput").value.trim());
-    $("settingsCard").classList.add("hidden");
-    showStatus("Settings saved locally in browser.", "ok");
-  };
-
-  function showStatus(msg, type = "info") {
-    const box = $("statusBox");
-    box.textContent = msg;
-    box.className = `status ${type}`;
-    box.classList.remove("hidden");
-  }
-
-  function handleFileSelect(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    currentMimeType = file.type || "image/jpeg";
-    $("fileInfo").textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = reader.result;
-      currentFileBase64 = dataUrl.split(",")[1];
-      if (currentMimeType.startsWith("image/")) {
-        $("previewImg").src = dataUrl;
-        $("previewImg").classList.remove("hidden");
-      } else {
-        $("previewImg").classList.add("hidden");
+      // Safe localStorage helpers in case sandbox restricts storage
+      function getStore(k) {
+        try { return localStorage.getItem(k) || ""; } catch { return ""; }
       }
-      $("scanBtn").disabled = false;
-      $("statusBox").classList.add("hidden");
-    };
-    reader.readAsDataURL(file);
-  }
+      function setStore(k, v) {
+        try { localStorage.setItem(k, v); } catch { /* ignore in restricted sandboxes */ }
+      }
 
-  $("cameraInput").onchange = handleFileSelect;
-  $("fileInput").onchange = handleFileSelect;
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[m]);
+      }
 
-  function renderItemRow(it = {}) {
-    const div = document.createElement("div");
-    div.className = "item-row";
-    div.innerHTML = `
-      <div class="item-row-top">
-        <div style="flex:1;">
-          <label>Item / Particulars</label>
-          <input type="text" class="it-name" value="${escapeHtml(it.item || "")}" />
-        </div>
-        <button type="button" class="btn-danger remove-it">Remove</button>
-      </div>
-      <div class="item-nums">
-        <div>
-          <label>Qty</label>
-          <input type="number" step="any" inputmode="decimal" class="it-qty" value="${it.qty ?? ""}" />
-        </div>
-        <div>
-          <label>Unit</label>
-          <input type="text" class="it-unit" value="${escapeHtml(it.unit || "")}" placeholder="pcs / sq.ft" />
-        </div>
-        <div>
-          <label>Rate</label>
-          <input type="number" step="any" inputmode="decimal" class="it-rate" value="${it.rate ?? ""}" />
-        </div>
-        <div>
-          <label>Item Amt</label>
-          <input type="number" step="any" inputmode="decimal" class="it-amt" value="${it.item_amt ?? ""}" />
-        </div>
-      </div>
-    `;
-    div.querySelector(".remove-it").onclick = () => div.remove();
-    $("itemsContainer").appendChild(div);
-  }
+      function showStatus(msg, type = "info") {
+        const box = $("statusBox");
+        const styles = {
+          ok: "bg-emerald-50 text-emerald-800 border border-emerald-200",
+          err: "bg-red-50 text-red-800 border border-red-200",
+          info: "bg-sky-50 text-sky-800 border border-sky-200"
+        };
+        box.textContent = msg;
+        box.className = `text-sm px-3.5 py-2.5 rounded-xl font-medium ${styles[type] || styles.info}`;
+        box.classList.remove("hidden");
+      }
 
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, (m) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    })[m]);
-  }
+      function loadSettings() {
+        $("apiKeyInput").value = getStore(LS.key);
+        $("webhookUrlInput").value = getStore(LS.url);
+        const savedModel = getStore(LS.model);
+        if (savedModel === "gemini-helium" || savedModel === "gemini-3.5-flash-lite") {
+          $("modelInput").value = savedModel;
+        } else {
+          $("modelInput").value = DEFAULT_MODEL;
+          setStore(LS.model, DEFAULT_MODEL);
+        }
+        $("secretInput").value = getStore(LS.secret);
+      }
 
-  $("addItemBtn").onclick = () => renderItemRow();
+      $("toggleSettingsBtn").addEventListener("click", () => {
+        $("settingsCard").classList.toggle("hidden");
+      });
 
-  // Call Gemini API
-  $("scanBtn").onclick = async () => {
-    const apiKey = localStorage.getItem(LS.key);
-    const model = localStorage.getItem(LS.model) || DEFAULT_MODEL;
-    if (!apiKey) {
-      $("settingsCard").classList.remove("hidden");
-      return showStatus("Please enter your Gemini API Key in Settings first.", "err");
-    }
+      $("saveSettingsBtn").addEventListener("click", () => {
+        setStore(LS.key, $("apiKeyInput").value.trim());
+        setStore(LS.url, $("webhookUrlInput").value.trim());
+        setStore(LS.model, $("modelInput").value);
+        setStore(LS.secret, $("secretInput").value.trim());
+        $("settingsCard").classList.add("hidden");
+        showStatus("Settings saved locally in browser.", "ok");
+      });
 
-    $("scanBtn").disabled = true;
-    showStatus("Reading & translating document...", "info");
+      function handleFileSelect(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
 
-    const prompt = `Extract data from this delivery challan or tax invoice.
+        currentMimeType = file.type || "image/jpeg";
+        $("fileInfo").textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || "");
+          currentFileBase64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : "";
+          if (currentMimeType.startsWith("image/")) {
+            $("previewImg").src = dataUrl;
+            $("previewImg").classList.remove("hidden");
+          } else {
+            $("previewImg").classList.add("hidden");
+          }
+          $("scanBtn").disabled = !currentFileBase64;
+          showStatus("File ready. Click Scan & Translate.", "info");
+        };
+        reader.onerror = () => {
+          showStatus("Could not read selected file.", "err");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      $("cameraInput").addEventListener("change", handleFileSelect);
+      $("fileInput").addEventListener("change", handleFileSelect);
+
+      function renderItemRow(it = {}) {
+        const idx = ++itemRowSeq;
+        const div = document.createElement("div");
+        div.className = "item-row border border-zinc-200 rounded-xl p-3 bg-zinc-50 space-y-2.5";
+        div.innerHTML = `
+          <div class="flex items-end gap-2">
+            <div class="flex-1">
+              <label for="itName_${idx}" class="block text-xs font-semibold text-zinc-600 mb-1">Item / Particulars</label>
+              <input
+                type="text"
+                id="itName_${idx}"
+                class="it-name w-full px-3 py-1.5 text-sm bg-white border border-zinc-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-zinc-300"
+                value="${escapeHtml(it.item || "")}"
+              />
+            </div>
+            <button
+              type="button"
+              class="remove-it bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold px-3 py-2 rounded-lg cursor-pointer transition"
+            >
+              Remove
+            </button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div>
+              <label for="itQty_${idx}" class="block text-xs font-semibold text-zinc-600 mb-1">Qty</label>
+              <input
+                type="number"
+                step="any"
+                inputmode="decimal"
+                id="itQty_${idx}"
+                class="it-qty w-full px-2.5 py-1.5 text-sm bg-white border border-zinc-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-zinc-300"
+                value="${it.qty ?? ""}"
+              />
+            </div>
+            <div>
+              <label for="itUnit_${idx}" class="block text-xs font-semibold text-zinc-600 mb-1">Unit</label>
+              <input
+                type="text"
+                id="itUnit_${idx}"
+                placeholder="pcs / sq.ft"
+                class="it-unit w-full px-2.5 py-1.5 text-sm bg-white border border-zinc-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-zinc-300"
+                value="${escapeHtml(it.unit || "")}"
+              />
+            </div>
+            <div>
+              <label for="itRate_${idx}" class="block text-xs font-semibold text-zinc-600 mb-1">Rate</label>
+              <input
+                type="number"
+                step="any"
+                inputmode="decimal"
+                id="itRate_${idx}"
+                class="it-rate w-full px-2.5 py-1.5 text-sm bg-white border border-zinc-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-zinc-300"
+                value="${it.rate ?? ""}"
+              />
+            </div>
+            <div>
+              <label for="itAmt_${idx}" class="block text-xs font-semibold text-zinc-600 mb-1">Item Amt</label>
+              <input
+                type="number"
+                step="any"
+                inputmode="decimal"
+                id="itAmt_${idx}"
+                class="it-amt w-full px-2.5 py-1.5 text-sm bg-white border border-zinc-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-zinc-300"
+                value="${it.item_amt ?? ""}"
+              />
+            </div>
+          </div>
+        `;
+        div.querySelector(".remove-it").addEventListener("click", () => div.remove());
+        $("itemsContainer").appendChild(div);
+      }
+
+      $("addItemBtn").addEventListener("click", () => renderItemRow());
+
+      function populateForm(data) {
+        $("fDocType").value = data.doc_type === "Tax Invoice" ? "Tax Invoice" : "Delivery Challan";
+        $("fDate").value = data.date || "";
+        $("fRefNo").value = data.ref_no || "";
+        $("fFrom").value = data.from_name || "";
+        $("fParty").value = data.party_name || "";
+        $("fVehicle").value = data.vehicle_no || "";
+        $("fTotal").value = data.total_amount ?? "";
+        $("fNotes").value = data.notes || "";
+
+        $("itemsContainer").innerHTML = "";
+        if (Array.isArray(data.items) && data.items.length > 0) {
+          data.items.forEach(renderItemRow);
+        } else {
+          renderItemRow();
+        }
+        $("reviewCard").classList.remove("hidden");
+      }
+
+      // Sandbox Test Button (no API key or upload needed)
+      $("sampleBtn").addEventListener("click", () => {
+        populateForm({
+          doc_type: "Delivery Challan",
+          date: "2026-12-01",
+          ref_no: "348",
+          from_name: "Himanshu",
+          party_name: "Jayeshbhai (Kalwada)",
+          vehicle_no: "MH48EC0103",
+          total_amount: 4200,
+          notes: "Sample test data loaded in sandbox",
+          items: [
+            { item: "Kerb Stone 12x18x4", qty: 35, unit: "pcs", rate: "", item_amt: "" },
+            { item: "Cement", qty: 1, unit: "bag", rate: "", item_amt: "" }
+          ]
+        });
+        showStatus("Sample challan loaded! You can edit fields, add/remove items, or test posting.", "ok");
+      });
+
+      // Scan & Translate via Gemini API
+      $("scanBtn").addEventListener("click", async () => {
+        const apiKey = getStore(LS.key);
+        const model = getStore(LS.model) || DEFAULT_MODEL;
+        if (!apiKey) {
+          $("settingsCard").classList.remove("hidden");
+          showStatus("Please enter your Gemini API Key in Settings first.", "err");
+          return;
+        }
+        if (!currentFileBase64) {
+          showStatus("Please select an image or PDF first.", "err");
+          return;
+        }
+
+        $("scanBtn").disabled = true;
+        showStatus(`Reading & translating with ${model}...`, "info");
+
+        const prompt = `Extract data from this delivery challan or tax invoice.
 Rules:
 1. If any text is in Gujarati, Hindi, or another non-English language, translate it to clean English (keep proper names/places readable in English).
 2. If the PDF has duplicate pages (e.g. "ORIGINAL FOR RECIPIENT" and "DUPLICATE FOR TRANSPORTER"), extract ONLY ONCE from the original copy.
@@ -354,80 +535,124 @@ Rules:
   ]
 }`;
 
-    try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: currentMimeType, data: currentFileBase64 } }
-              ]
-            }],
-            generationConfig: {
-              response_mime_type: "application/json",
-              temperature: 0.1
-            }
-          })
+        const generationConfig = {
+          response_mime_type: "application/json"
+        };
+        if (model === "gemini-helium") {
+          generationConfig.thinkingConfig = { thinkingLevel: "medium" };
         }
-      );
 
-      if (!res.ok) {
-        const errData = await res.text();
-        throw new Error(`API ${res.status}: ${errData}`);
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": apiKey
+              },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: prompt },
+                    { inline_data: { mime_type: currentMimeType, data: currentFileBase64 } }
+                  ]
+                }],
+                generationConfig
+              })
+            }
+          );
+
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`API ${res.status}: ${errText}`);
+          }
+
+          const result = await res.json();
+          const rawText = result.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+          // Safe markdown-fence stripping before JSON.parse
+          const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
+          const data = JSON.parse(cleaned);
+
+          populateForm(data);
+          showStatus("Scanned successfully. Review fields below and click Post.", "ok");
+        } catch (err) {
+          showStatus("Scan failed: " + err.message, "err");
+        } finally {
+          $("scanBtn").disabled = false;
+        }
+      });
+
+      function clearAll() {
+        currentFileBase64 = "";
+        currentMimeType = "";
+        $("cameraInput").value = "";
+        $("fileInput").value = "";
+        $("fileInfo").textContent = "";
+        $("previewImg").classList.add("hidden");
+        $("previewImg").src = "";
+        $("scanBtn").disabled = true;
+        $("reviewCard").classList.add("hidden");
+        $("itemsContainer").innerHTML = "";
       }
 
-      const result = await res.json();
-      const rawText = result.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-      const data = JSON.parse(rawText);
+      $("clearBtn").addEventListener("click", () => {
+        clearAll();
+        $("statusBox").classList.add("hidden");
+      });
 
-      // Populate form
-      $("fDocType").value = data.doc_type === "Tax Invoice" ? "Tax Invoice" : "Delivery Challan";
-      $("fDate").value = data.date || "";
-      $("fRefNo").value = data.ref_no || "";
-      $("fFrom").value = data.from_name || "";
-      $("fParty").value = data.party_name || "";
-      $("fVehicle").value = data.vehicle_no || "";
-      $("fTotal").value = data.total_amount ?? "";
-      $("fNotes").value = data.notes || "";
+      // Post to Google Sheets Apps Script
+      $("postBtn").addEventListener("click", async () => {
+        const url = getStore(LS.url);
+        if (!url) {
+          $("settingsCard").classList.remove("hidden");
+          showStatus("Please enter your Apps Script Web App URL in Settings.", "err");
+          return;
+        }
 
-      $("itemsContainer").innerHTML = "";
-      if (Array.isArray(data.items) && data.items.length > 0) {
-        data.items.forEach(renderItemRow);
-      } else {
-        renderItemRow();
-      }
+        const items = Array.from(document.querySelectorAll(".item-row")).map((row) => ({
+          item: row.querySelector(".it-name").value.trim(),
+          qty: row.querySelector(".it-qty").value === "" ? "" : Number(row.querySelector(".it-qty").value),
+          unit: row.querySelector(".it-unit").value.trim(),
+          rate: row.querySelector(".it-rate").value === "" ? "" : Number(row.querySelector(".it-rate").value),
+          item_amt: row.querySelector(".it-amt").value === "" ? "" : Number(row.querySelector(".it-amt").value)
+        })).filter((it) => it.item || it.qty !== "");
 
-      $("reviewCard").classList.remove("hidden");
-      showStatus("Scanned successfully. Review fields below and click Post.", "ok");
-    } catch (err) {
-      showStatus("Scan failed: " + err.message, "err");
-    } finally {
-      $("scanBtn").disabled = false;
-    }
-  };
+        const payload = {
+          secret: getStore(LS.secret),
+          doc_type: $("fDocType").value,
+          date: $("fDate").value.trim(),
+          ref_no: $("fRefNo").value.trim(),
+          from_name: $("fFrom").value.trim(),
+          party_name: $("fParty").value.trim(),
+          vehicle_no: $("fVehicle").value.trim(),
+          total_amount: $("fTotal").value === "" ? "" : Number($("fTotal").value),
+          notes: $("fNotes").value.trim(),
+          items
+        };
 
-  function clearAll() {
-    currentFileBase64 = "";
-    currentMimeType = "";
-    $("cameraInput").value = "";
-    $("fileInput").value = "";
-    $("fileInfo").textContent = "";
-    $("previewImg").classList.add("hidden");
-    $("previewImg").src = "";
-    $("scanBtn").disabled = true;
-    $("reviewCard").classList.add("hidden");
-    $("itemsContainer").innerHTML = "";
-  }
+        $("postBtn").disabled = true;
+        showStatus("Posting to Google Sheet...", "info");
 
-  $("clearBtn").onclick = () => {
-    clearAll();
-    $("statusBox").classList.add("hidden");
-  };
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          const out = await res.json();
+          if (out.status !== "ok") throw new Error(out.message || "Unknown error");
+          showStatus(`Posted ${out.rowsAdded} row(s) to Google Sheet! Image cleared from memory.`, "ok");
+          clearAll();
+        } catch (err) {
+          showStatus("Post failed: " + err.message, "err");
+        } finally {
+          $("postBtn").disabled = false;
+        }
+      });
 
-  // Post to Google Sheets Apps Script
-  $("postBtn").onclick = async () => {
-    const url = localStorage.get
+      loadSettings();
+    });
+  </script>
+</body>
+</html>
