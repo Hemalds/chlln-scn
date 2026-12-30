@@ -100,8 +100,8 @@
       <div>
         <label>Gemini Model</label>
         <select id="modelInput">
-          <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
-          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recommended)</option>
+          <option value="gemini-3.5-flash">gemini-3.5-flash</option>
         </select>
       </div>
       <div>
@@ -205,6 +205,7 @@
     secret: "cs_secret"
   };
 
+  const DEFAULT_MODEL = "gemini-3.5-flash-lite";
   let currentFileBase64 = "";
   let currentMimeType = "";
 
@@ -214,7 +215,13 @@
   function loadSettings() {
     $("apiKeyInput").value = localStorage.getItem(LS.key) || "";
     $("webhookUrlInput").value = localStorage.getItem(LS.url) || "";
-    $("modelInput").value = localStorage.getItem(LS.model) || "gemini-2.5-flash";
+    const savedModel = localStorage.getItem(LS.model);
+    if (savedModel === "gemini-3.5-flash-lite" || savedModel === "gemini-3.5-flash") {
+      $("modelInput").value = savedModel;
+    } else {
+      $("modelInput").value = DEFAULT_MODEL;
+      localStorage.setItem(LS.model, DEFAULT_MODEL);
+    }
     $("secretInput").value = localStorage.getItem(LS.secret) || "";
     if (!localStorage.getItem(LS.key) || !localStorage.getItem(LS.url)) {
       $("settingsCard").classList.remove("hidden");
@@ -310,7 +317,7 @@
   // Call Gemini API
   $("scanBtn").onclick = async () => {
     const apiKey = localStorage.getItem(LS.key);
-    const model = localStorage.getItem(LS.model) || "gemini-2.5-flash";
+    const model = localStorage.getItem(LS.model) || DEFAULT_MODEL;
     if (!apiKey) {
       $("settingsCard").classList.remove("hidden");
       return showStatus("Please enter your Gemini API Key in Settings first.", "err");
