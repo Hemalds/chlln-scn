@@ -100,8 +100,8 @@
       <div>
         <label>Gemini Model</label>
         <select id="modelInput">
-          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recommended)</option>
-          <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+          <option value="gemini-helium">gemini-helium (Recommended - Best Accuracy)</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fastest)</option>
         </select>
       </div>
       <div>
@@ -205,7 +205,7 @@
     secret: "cs_secret"
   };
 
-  const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+  const DEFAULT_MODEL = "gemini-helium";
   let currentFileBase64 = "";
   let currentMimeType = "";
 
@@ -216,7 +216,7 @@
     $("apiKeyInput").value = localStorage.getItem(LS.key) || "";
     $("webhookUrlInput").value = localStorage.getItem(LS.url) || "";
     const savedModel = localStorage.getItem(LS.model);
-    if (savedModel === "gemini-3.5-flash-lite" || savedModel === "gemini-3.5-flash") {
+    if (savedModel === "gemini-helium" || savedModel === "gemini-3.5-flash-lite") {
       $("modelInput").value = savedModel;
     } else {
       $("modelInput").value = DEFAULT_MODEL;
@@ -430,54 +430,4 @@ Rules:
 
   // Post to Google Sheets Apps Script
   $("postBtn").onclick = async () => {
-    const url = localStorage.getItem(LS.url);
-    if (!url) {
-      $("settingsCard").classList.remove("hidden");
-      return showStatus("Please enter your Apps Script Web App URL in Settings.", "err");
-    }
-
-    const items = Array.from(document.querySelectorAll(".item-row")).map((row) => ({
-      item: row.querySelector(".it-name").value.trim(),
-      qty: row.querySelector(".it-qty").value === "" ? "" : Number(row.querySelector(".it-qty").value),
-      unit: row.querySelector(".it-unit").value.trim(),
-      rate: row.querySelector(".it-rate").value === "" ? "" : Number(row.querySelector(".it-rate").value),
-      item_amt: row.querySelector(".it-amt").value === "" ? "" : Number(row.querySelector(".it-amt").value)
-    })).filter((it) => it.item || it.qty !== "");
-
-    const payload = {
-      secret: localStorage.getItem(LS.secret) || "",
-      doc_type: $("fDocType").value,
-      date: $("fDate").value.trim(),
-      ref_no: $("fRefNo").value.trim(),
-      from_name: $("fFrom").value.trim(),
-      party_name: $("fParty").value.trim(),
-      vehicle_no: $("fVehicle").value.trim(),
-      total_amount: $("fTotal").value === "" ? "" : Number($("fTotal").value),
-      notes: $("fNotes").value.trim(),
-      items
-    };
-
-    $("postBtn").disabled = true;
-    showStatus("Posting to Google Sheet...", "info");
-
-    try {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      const out = await res.json();
-      if (out.status !== "ok") throw new Error(out.message || "Unknown error");
-      showStatus(`Posted ${out.rowsAdded} row(s) to Google Sheet! Image cleared from memory.`, "ok");
-      clearAll();
-    } catch (err) {
-      showStatus("Post failed: " + err.message, "err");
-    } finally {
-      $("postBtn").disabled = false;
-    }
-  };
-
-  loadSettings();
-</script>
-</body>
-</html>
+    const url = localStorage.get
